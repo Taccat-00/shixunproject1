@@ -1,0 +1,1334 @@
+{
+	"info": {
+		"_postman_id": "takeaway-platform-collection",
+		"name": "TakeAwayPlatform API",
+		"description": "TakeAwayPlatform 外卖平台完整 API 测试集合，包含公开接口、用户端、商家端和管理端共 33 个接口。",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "公开接口",
+			"item": [
+				{
+					"name": "用户注册",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"username\": \"buyer1\",\n\t\"password\": \"123456\",\n\t\"phone\": \"13800000003\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "register"]
+						}
+					},
+					"response": [
+						{
+							"name": "注册成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"注册成功\"\n}"
+						},
+						{
+							"name": "用户名已存在",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"用户名已存在\"\n}"
+						}
+					]
+				},
+				{
+					"name": "用户登录",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const res = pm.response.json();",
+									"if (res.code === 200 && res.data && res.data.token) {",
+									"    pm.environment.set('token', res.data.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"username\": \"admin\",\n\t\"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "login"]
+						}
+					},
+					"response": [
+						{
+							"name": "登录成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"token\": \"eyJhbGciOiJIUzI1NiIs...\",\n\t\t\"userId\": 1,\n\t\t\"username\": \"admin\",\n\t\t\"role\": 2\n\t},\n\t\"msg\": \"登录成功\"\n}"
+						},
+						{
+							"name": "密码错误",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"用户名或密码错误\"\n}"
+						},
+						{
+							"name": "账号被冻结",
+							"status": "Forbidden",
+							"code": 403,
+							"body": "{\n\t\"code\": 403,\n\t\"msg\": \"账号已被冻结或未激活\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "用户端",
+			"item": [
+				{
+					"name": "获取个人信息",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/user/info",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "user", "info"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"id\": 3,\n\t\t\"username\": \"user1\",\n\t\t\"phone\": \"138****0002\",\n\t\t\"role\": 0,\n\t\t\"status\": 1,\n\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "获取菜品列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/product/list?merchantId=1&categoryId=1&page=1&pageSize=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "product", "list"],
+							"query": [
+								{
+									"key": "merchantId",
+									"value": "1",
+									"description": "按商家筛选（可选）"
+								},
+								{
+									"key": "categoryId",
+									"value": "1",
+									"description": "按分类筛选（可选）"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"merchant_id\": 1,\n\t\t\t\t\"merchant_name\": \"美味餐厅\",\n\t\t\t\t\"category_id\": 1,\n\t\t\t\t\"category_name\": \"热销推荐\",\n\t\t\t\t\"name\": \"宫保鸡丁\",\n\t\t\t\t\"price\": 2500,\n\t\t\t\t\"stock\": 100,\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 5,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 10\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "获取商家列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/list?page=1&pageSize=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "list"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"user_id\": 2,\n\t\t\t\t\"shop_name\": \"美味餐厅\",\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 10\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "创建订单",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"merchantId\": 1,\n\t\"addressId\": 1,\n\t\"items\": [\n\t\t{\n\t\t\t\"productId\": 1,\n\t\t\t\"quantity\": 2\n\t\t},\n\t\t{\n\t\t\t\"productId\": 3,\n\t\t\t\"quantity\": 1\n\t\t}\n\t]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/order/create",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "order", "create"]
+						}
+					},
+					"response": [
+						{
+							"name": "下单成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"orderId\": 30001,\n\t\t\"totalPrice\": 5200\n\t},\n\t\"msg\": \"下单成功\"\n}"
+						},
+						{
+							"name": "库存不足",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"库存不足: 需要 999, 当前库存 100\"\n}"
+						},
+						{
+							"name": "数据不完整",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"订单数据不完整\"\n}"
+						}
+					]
+				},
+				{
+					"name": "模拟支付",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"orderId\": 30001\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/pay/mock",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "pay", "mock"]
+						}
+					},
+					"response": [
+						{
+							"name": "支付成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"支付成功\"\n}"
+						},
+						{
+							"name": "订单状态不允许支付",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"订单状态不允许支付\"\n}"
+						},
+						{
+							"name": "无权操作",
+							"status": "Forbidden",
+							"code": 403,
+							"body": "{\n\t\"code\": 403,\n\t\"msg\": \"无权操作该订单\"\n}"
+						}
+					]
+				},
+				{
+					"name": "获取订单列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/order/list?status=-1&page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "order", "list"],
+							"query": [
+								{
+									"key": "status",
+									"value": "-1",
+									"description": "订单状态：-1全部, 0待支付, 1待接单, 2配送中, 3已完成, 4已取消"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 30001,\n\t\t\t\t\"user_id\": 3,\n\t\t\t\t\"username\": \"user1\",\n\t\t\t\t\"merchant_id\": 1,\n\t\t\t\t\"merchant_name\": \"美味餐厅\",\n\t\t\t\t\"address_id\": 1,\n\t\t\t\t\"total_price\": 5200,\n\t\t\t\t\"status\": 0,\n\t\t\t\t\"cancel_reason\": null,\n\t\t\t\t\"create_time\": \"2026-07-08 12:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "获取订单详情",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/order/detail?orderId=30001",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "order", "detail"],
+							"query": [
+								{
+									"key": "orderId",
+									"value": "30001",
+									"description": "订单ID"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"id\": 30001,\n\t\t\"user_id\": 3,\n\t\t\"username\": \"user1\",\n\t\t\"merchant_id\": 1,\n\t\t\"merchant_name\": \"美味餐厅\",\n\t\t\"address_id\": 1,\n\t\t\"total_price\": 5200,\n\t\t\"status\": 0,\n\t\t\"cancel_reason\": null,\n\t\t\"create_time\": \"2026-07-08 12:00:00\",\n\t\t\"items\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"product_id\": 1,\n\t\t\t\t\"product_name\": \"宫保鸡丁\",\n\t\t\t\t\"quantity\": 2,\n\t\t\t\t\"price\": 2500\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"id\": 2,\n\t\t\t\t\"product_id\": 3,\n\t\t\t\t\"product_name\": \"米饭\",\n\t\t\t\t\"quantity\": 1,\n\t\t\t\t\"price\": 200\n\t\t\t}\n\t\t]\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "获取地址列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/address/list",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "address", "list"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": [\n\t\t{\n\t\t\t\"id\": 1,\n\t\t\t\"user_id\": 3,\n\t\t\t\"contact\": \"张三\",\n\t\t\t\"phone\": \"13800000002\",\n\t\t\t\"detail\": \"华中师范大学南湖校区\",\n\t\t\t\"is_default\": 1\n\t\t}\n\t]\n}"
+						}
+					]
+				},
+				{
+					"name": "新增地址",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"contact\": \"李四\",\n\t\"phone\": \"13900000001\",\n\t\"detail\": \"华中师范大学本部校区\",\n\t\"isDefault\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/address/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "address", "add"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"地址添加成功\"\n}"
+						},
+						{
+							"name": "信息不完整",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"地址信息不完整\"\n}"
+						}
+					]
+				},
+				{
+					"name": "更新地址",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"addressId\": 1,\n\t\"contact\": \"张三\",\n\t\"phone\": \"13800000002\",\n\t\"detail\": \"华中师范大学南湖校区2号楼\",\n\t\"isDefault\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/address/update",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "address", "update"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"地址更新成功\"\n}"
+						},
+						{
+							"name": "地址不存在",
+							"status": "Not Found",
+							"code": 404,
+							"body": "{\n\t\"code\": 404,\n\t\"msg\": \"地址不存在\"\n}"
+						}
+					]
+				},
+				{
+					"name": "删除地址",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/address/delete?addressId=2",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "address", "delete"],
+							"query": [
+								{
+									"key": "addressId",
+									"value": "2",
+									"description": "地址ID"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"地址删除成功\"\n}"
+						},
+						{
+							"name": "地址不存在",
+							"status": "Not Found",
+							"code": 404,
+							"body": "{\n\t\"code\": 404,\n\t\"msg\": \"地址不存在\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "商家端",
+			"item": [
+				{
+					"name": "商家接单",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"orderId\": 30001\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/order/accept",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "order", "accept"]
+						}
+					},
+					"response": [
+						{
+							"name": "接单成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"接单成功\"\n}"
+						},
+						{
+							"name": "订单状态不允许",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"当前订单状态不允许接单\"\n}"
+						},
+						{
+							"name": "无权操作",
+							"status": "Forbidden",
+							"code": 403,
+							"body": "{\n\t\"code\": 403,\n\t\"msg\": \"无权操作该订单\"\n}"
+						}
+					]
+				},
+				{
+					"name": "商家拒单",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"orderId\": 30001,\n\t\"reason\": \"食材不足，无法制作\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/order/reject",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "order", "reject"]
+						}
+					},
+					"response": [
+						{
+							"name": "拒单成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"已拒绝订单\"\n}"
+						},
+						{
+							"name": "订单状态不允许",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"当前订单状态不允许拒绝\"\n}"
+						}
+					]
+				},
+				{
+					"name": "商家订单列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/order/list?status=-1&page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "order", "list"],
+							"query": [
+								{
+									"key": "status",
+									"value": "-1",
+									"description": "订单状态筛选"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 30001,\n\t\t\t\t\"user_id\": 3,\n\t\t\t\t\"username\": \"user1\",\n\t\t\t\t\"merchant_id\": 1,\n\t\t\t\t\"address_id\": 1,\n\t\t\t\t\"total_price\": 5200,\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"cancel_reason\": null,\n\t\t\t\t\"create_time\": \"2026-07-08 12:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "修改菜品",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"productId\": 1,\n\t\"name\": \"宫保鸡丁（大份）\",\n\t\"categoryId\": 1,\n\t\"price\": 3500,\n\t\"stock\": 80,\n\t\"status\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/product/update",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "product", "update"]
+						}
+					},
+					"response": [
+						{
+							"name": "更新成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"菜品更新成功\"\n}"
+						},
+						{
+							"name": "菜品不存在",
+							"status": "Not Found",
+							"code": 404,
+							"body": "{\n\t\"code\": 404,\n\t\"msg\": \"菜品不存在或无权操作\"\n}"
+						}
+					]
+				},
+				{
+					"name": "新增菜品",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"name\": \"红烧排骨\",\n\t\"categoryId\": 2,\n\t\"price\": 3800,\n\t\"stock\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/product/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "product", "add"]
+						}
+					},
+					"response": [
+						{
+							"name": "添加成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"菜品添加成功\"\n}"
+						},
+						{
+							"name": "信息不完整",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"菜品信息不完整\"\n}"
+						}
+					]
+				},
+				{
+					"name": "商家菜品列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/merchant/product/list?page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "merchant", "product", "list"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"category_id\": 1,\n\t\t\t\t\"category_name\": \"热销推荐\",\n\t\t\t\t\"name\": \"宫保鸡丁\",\n\t\t\t\t\"price\": 2500,\n\t\t\t\t\"stock\": 100,\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 5,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "管理端",
+			"item": [
+				{
+					"name": "用户列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/user/list?keyword=&page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "user", "list"],
+							"query": [
+								{
+									"key": "keyword",
+									"value": "",
+									"description": "按用户名或手机号搜索（可选）"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 3,\n\t\t\t\t\"username\": \"user1\",\n\t\t\t\t\"phone\": \"138****0002\",\n\t\t\t\t\"role\": 0,\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "冻结/解冻用户",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"userId\": 3,\n\t\"status\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/user/freeze",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "user", "freeze"]
+						}
+					},
+					"response": [
+						{
+							"name": "冻结成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"用户已冻结\"\n}"
+						},
+						{
+							"name": "解冻成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"用户已解冻\"\n}"
+						}
+					]
+				},
+				{
+					"name": "商家列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/merchant/list?page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "merchant", "list"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"user_id\": 2,\n\t\t\t\t\"username\": \"merchant1\",\n\t\t\t\t\"shop_name\": \"美味餐厅\",\n\t\t\t\t\"status\": 1,\n\t\t\t\t\"create_time\": \"2026-07-08 10:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "审核商家",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"merchantId\": 1,\n\t\"status\": 1,\n\t\"reason\": \"资质审核通过\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/merchant/approve",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "merchant", "approve"]
+						}
+					},
+					"response": [
+						{
+							"name": "审核通过",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"商家审核通过\"\n}"
+						},
+						{
+							"name": "审核拒绝",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"商家审核拒绝\"\n}"
+						},
+						{
+							"name": "商家不存在",
+							"status": "Not Found",
+							"code": 404,
+							"body": "{\n\t\"code\": 404,\n\t\"msg\": \"商家不存在\"\n}"
+						}
+					]
+				},
+				{
+					"name": "强制下线商家",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"merchantId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/merchant/close",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "merchant", "close"]
+						}
+					},
+					"response": [
+						{
+							"name": "下线成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"商家已关闭，所有菜品已下架\"\n}"
+						}
+					]
+				},
+				{
+					"name": "全局订单列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/order/list?status=-1&page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "order", "list"],
+							"query": [
+								{
+									"key": "status",
+									"value": "-1",
+									"description": "订单状态：-1全部, 0待支付, 1待接单, 2配送中, 3已完成, 4已取消"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 30001,\n\t\t\t\t\"user_id\": 3,\n\t\t\t\t\"username\": \"user1\",\n\t\t\t\t\"merchant_id\": 1,\n\t\t\t\t\"merchant_name\": \"美味餐厅\",\n\t\t\t\t\"total_price\": 5200,\n\t\t\t\t\"status\": 0,\n\t\t\t\t\"cancel_reason\": null,\n\t\t\t\t\"create_time\": \"2026-07-08 12:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				},
+				{
+					"name": "强制取消订单",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"orderId\": 30001,\n\t\"reason\": \"用户投诉，商家未按时配送\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/order/forceCancel",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "order", "forceCancel"]
+						}
+					},
+					"response": [
+						{
+							"name": "取消成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"订单已强制取消\"\n}"
+						},
+						{
+							"name": "已完成无法取消",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"已完成订单无法取消\"\n}"
+						},
+						{
+							"name": "已取消重复取消",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"订单已处于取消状态\"\n}"
+						}
+					]
+				},
+				{
+					"name": "强制下架菜品",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"productId\": 1,\n\t\"reason\": \"食品安全问题\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/product/forceDown",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "product", "forceDown"]
+						}
+					},
+					"response": [
+						{
+							"name": "下架成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"菜品已强制下架\"\n}"
+						}
+					]
+				},
+				{
+					"name": "分类列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/category/list",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "category", "list"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": [\n\t\t{\n\t\t\t\"id\": 1,\n\t\t\t\"name\": \"热销推荐\",\n\t\t\t\"sort\": 1\n\t\t},\n\t\t{\n\t\t\t\"id\": 2,\n\t\t\t\"name\": \"主食\",\n\t\t\t\"sort\": 2\n\t\t},\n\t\t{\n\t\t\t\"id\": 3,\n\t\t\t\"name\": \"饮品\",\n\t\t\t\"sort\": 3\n\t\t},\n\t\t{\n\t\t\t\"id\": 4,\n\t\t\t\"name\": \"小吃\",\n\t\t\t\"sort\": 4\n\t\t}\n\t]\n}"
+						}
+					]
+				},
+				{
+					"name": "添加分类",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"name\": \"甜点\",\n\t\"sort\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/category/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "category", "add"]
+						}
+					},
+					"response": [
+						{
+							"name": "添加成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"分类添加成功\"\n}"
+						},
+						{
+							"name": "名称为空",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"分类名称不能为空\"\n}"
+						}
+					]
+				},
+				{
+					"name": "更新分类",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"id\": 5,\n\t\"name\": \"甜品\",\n\t\"sort\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/category/update",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "category", "update"]
+						}
+					},
+					"response": [
+						{
+							"name": "更新成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"分类更新成功\"\n}"
+						}
+					]
+				},
+				{
+					"name": "删除分类",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/category/delete",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "category", "delete"]
+						}
+					},
+					"response": [
+						{
+							"name": "删除成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"分类删除成功\"\n}"
+						},
+						{
+							"name": "分类下有菜品",
+							"status": "Bad Request",
+							"code": 400,
+							"body": "{\n\t\"code\": 400,\n\t\"msg\": \"该分类下还有 5 个菜品，无法删除\"\n}"
+						}
+					]
+				},
+				{
+					"name": "获取系统配置",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/config/list",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "config", "list"]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": [\n\t\t{\n\t\t\t\"id\": 1,\n\t\t\t\"config_key\": \"delivery_fee\",\n\t\t\t\"config_value\": \"500\"\n\t\t},\n\t\t{\n\t\t\t\"id\": 2,\n\t\t\t\"config_key\": \"min_order_amount\",\n\t\t\t\"config_value\": \"2000\"\n\t\t}\n\t]\n}"
+						}
+					]
+				},
+				{
+					"name": "更新系统配置",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"key\": \"delivery_fee\",\n\t\"value\": \"600\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/config/update",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "config", "update"]
+						}
+					},
+					"response": [
+						{
+							"name": "更新成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"msg\": \"配置已更新\"\n}"
+						}
+					]
+				},
+				{
+					"name": "获取审计日志",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/log/list?page=1&pageSize=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "log", "list"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "pageSize",
+									"value": "20",
+									"description": "每页数量"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "成功",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n\t\"code\": 200,\n\t\"data\": {\n\t\t\"list\": [\n\t\t\t{\n\t\t\t\t\"id\": 1,\n\t\t\t\t\"operator_id\": 1,\n\t\t\t\t\"module\": \"order\",\n\t\t\t\t\"action\": \"force_cancel\",\n\t\t\t\t\"detail\": \"取消订单 #30001: 用户投诉\",\n\t\t\t\t\"create_time\": \"2026-07-08 14:00:00\"\n\t\t\t}\n\t\t],\n\t\t\"total\": 1,\n\t\t\"page\": 1,\n\t\t\"pageSize\": 20\n\t}\n}"
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:9090",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
