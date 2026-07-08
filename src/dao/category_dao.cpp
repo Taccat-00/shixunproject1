@@ -8,13 +8,13 @@ CategoryDAO::CategoryDAO(std::unique_ptr<DatabaseHandler> db) : db(std::move(db)
 
 Json::Value CategoryDAO::findAll() {
     std::stringstream ss;
-    ss << "SELECT id, name, sort_order, create_time FROM category ORDER BY sort_order ASC";
+    ss << "SELECT id, name, sort FROM category ORDER BY sort ASC";
     return db->query(ss.str());
 }
 
 bool CategoryDAO::insert(const std::string& name, int sortOrder) {
     std::stringstream ss;
-    ss << "INSERT INTO category (name, sort_order) VALUES ('"
+    ss << "INSERT INTO category (name, sort) VALUES ('"
        << name << "', " << sortOrder << ")";
     return db->execute(ss.str());
 }
@@ -22,7 +22,7 @@ bool CategoryDAO::insert(const std::string& name, int sortOrder) {
 bool CategoryDAO::update(int categoryId, const std::string& name, int sortOrder) {
     std::stringstream ss;
     ss << "UPDATE category SET name = '" << name
-       << "', sort_order = " << sortOrder
+       << "', sort = " << sortOrder
        << " WHERE id = " << categoryId;
     return db->execute(ss.str());
 }

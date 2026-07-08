@@ -8,32 +8,26 @@ AddressDAO::AddressDAO(std::unique_ptr<DatabaseHandler> db) : db(std::move(db)) 
 
 Json::Value AddressDAO::findByUser(int64_t userId) {
     std::stringstream ss;
-    ss << "SELECT id, user_id, contact_name, phone, province, city, district, detail, is_default, create_time "
+    ss << "SELECT id, user_id, contact, phone, detail, is_default "
        << "FROM address WHERE user_id = " << userId
        << " ORDER BY is_default DESC, id DESC";
     return db->query(ss.str());
 }
 
-bool AddressDAO::insert(int64_t userId, const std::string& contactName, const std::string& phone,
-                        const std::string& province, const std::string& city,
-                        const std::string& district, const std::string& detail, int isDefault) {
+bool AddressDAO::insert(int64_t userId, const std::string& contact, const std::string& phone,
+                        const std::string& detail, int isDefault) {
     std::stringstream ss;
-    ss << "INSERT INTO address (user_id, contact_name, phone, province, city, district, detail, is_default) VALUES ("
-       << userId << ", '" << contactName << "', '" << phone << "', '"
-       << province << "', '" << city << "', '" << district << "', '"
+    ss << "INSERT INTO address (user_id, contact, phone, detail, is_default) VALUES ("
+       << userId << ", '" << contact << "', '" << phone << "', '"
        << detail << "', " << isDefault << ")";
     return db->execute(ss.str());
 }
 
-bool AddressDAO::update(int64_t addressId, const std::string& contactName, const std::string& phone,
-                        const std::string& province, const std::string& city,
-                        const std::string& district, const std::string& detail, int isDefault) {
+bool AddressDAO::update(int64_t addressId, const std::string& contact, const std::string& phone,
+                        const std::string& detail, int isDefault) {
     std::stringstream ss;
-    ss << "UPDATE address SET contact_name = '" << contactName
+    ss << "UPDATE address SET contact = '" << contact
        << "', phone = '" << phone
-       << "', province = '" << province
-       << "', city = '" << city
-       << "', district = '" << district
        << "', detail = '" << detail
        << "', is_default = " << isDefault
        << " WHERE id = " << addressId;

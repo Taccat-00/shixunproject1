@@ -47,17 +47,17 @@
   - [x] SubTask 6.3: 更新 `CMakeLists.txt` 安装规则确保部署到 `/opt/TakeAwayPlatform/`
   - [x] SubTask 6.4: 生成开发记录文档
 
-- [ ] Task 7: 编译构建与部署
-  - [ ] SubTask 7.1: 清理 build 目录，重新 cmake && make 编译项目
-  - [ ] SubTask 7.2: 修复编译错误
-  - [ ] SubTask 7.3: 执行数据库初始化（运行 init.sql 和 seed.sql）
-  - [ ] SubTask 7.4: 部署到 `/opt/TakeAwayPlatform/`
-  - [ ] SubTask 7.5: 生成开发记录文档
+- [x] Task 7: 编译构建与部署
+  - [x] SubTask 7.1: 清理 build 目录，重新 cmake && make 编译项目
+  - [x] SubTask 7.2: 修复编译错误
+  - [x] SubTask 7.3: 执行数据库初始化（运行 init.sql 和 seed.sql）
+  - [x] SubTask 7.4: 部署到 `/opt/TakeAwayPlatform/`
+  - [x] SubTask 7.5: 生成开发记录文档
 
-- [ ] Task 8: 测试方案与 Postman 测试
-  - [ ] SubTask 8.1: 创建 `docs/testing_guide.md` 完整测试方案文档
-  - [ ] SubTask 8.2: 导出 Postman Collection JSON 文件放到 `docs/postman_collection.json`
-  - [ ] SubTask 8.3: 生成最终开发记录文档
+- [x] Task 8: 测试方案与 Postman 测试
+  - [x] SubTask 8.1: 创建 `docs/testing_guide.md` 完整测试方案文档
+  - [x] SubTask 8.2: 导出 Postman Collection JSON 文件放到 `docs/postman_collection.json`
+  - [x] SubTask 8.3: 生成最终开发记录文档
 
 # Task Dependencies
 - [Task 2] depends on [Task 1]（数据库表就绪后实现 DAO）

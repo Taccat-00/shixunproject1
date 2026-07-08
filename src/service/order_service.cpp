@@ -73,44 +73,65 @@ Json::Value OrderService::createOrder(int64_t userId, const Json::Value& request
     // 2. 生成订单号
     int64_t orderId = OrderUtils::generateOrderId(userId);
 
-    // 3. 插入订单
-    std::stringstream orderSql;
-    orderSql << "INSERT INTO orders (id, user_id, merchant_id, address_id, total_price, status) VALUES ("
-             << orderId << ", "
-             << userId << ", "
-             << merchantId << ", "
-             << addressId << ", "
-             << totalPrice << ", 0)";
+    // 开启事务
+    db->execute("START TRANSACTION");
 
-    bool ok = db->execute(orderSql.str());
-    if (!ok) {
+    try {
+        // 3. 插入订单
+        std::stringstream orderSql;
+        orderSql << "INSERT INTO orders (id, user_id, merchant_id, address_id, total_price, status) VALUES ("
+                 << orderId << ", "
+                 << userId << ", "
+                 << merchantId << ", "
+                 << addressId << ", "
+                 << totalPrice << ", 0)";
+        if (!db->execute(orderSql.str())) {
+            db->execute("ROLLBACK");
+            result["code"] = 500;
+            result["msg"] = "创建订单失败";
+            return result;
+        }
+
+        // 4. 插入订单项并扣减库存
+        for (const auto& item : items) {
+            int64_t productId = item["productId"].asInt64();
+            int quantity = item["quantity"].asInt();
+
+            // 查询当前价格
+            std::stringstream priceSql;
+            priceSql << "SELECT price FROM product WHERE id = " << productId;
+            Json::Value priceRows = db->query(priceSql.str());
+            int price = priceRows[0]["price"].asInt();
+
+            // 插入 order_item
+            std::stringstream itemSql;
+            itemSql << "INSERT INTO order_item (order_id, product_id, quantity, price) VALUES ("
+                    << orderId << ", " << productId << ", " << quantity << ", " << price << ")";
+            if (!db->execute(itemSql.str())) {
+                db->execute("ROLLBACK");
+                result["code"] = 500;
+                result["msg"] = "创建订单项失败";
+                return result;
+            }
+
+            // 扣减库存（防超卖：WHERE stock >= quantity）
+            std::stringstream stockSql;
+            stockSql << "UPDATE product SET stock = stock - " << quantity
+                     << " WHERE id = " << productId << " AND stock >= " << quantity;
+            if (!db->execute(stockSql.str())) {
+                db->execute("ROLLBACK");
+                result["code"] = 500;
+                result["msg"] = "扣减库存失败";
+                return result;
+            }
+        }
+
+        db->execute("COMMIT");
+    } catch (const std::exception& e) {
+        db->execute("ROLLBACK");
         result["code"] = 500;
-        result["msg"] = "创建订单失败";
+        result["msg"] = "订单创建异常";
         return result;
-    }
-
-    // 4. 插入订单项并扣减库存
-    for (const auto& item : items) {
-        int64_t productId = item["productId"].asInt64();
-        int quantity = item["quantity"].asInt();
-
-        // 查询当前价格
-        std::stringstream priceSql;
-        priceSql << "SELECT price FROM product WHERE id = " << productId;
-        Json::Value priceRows = db->query(priceSql.str());
-        int price = priceRows[0]["price"].asInt();
-
-        // 插入 order_item
-        std::stringstream itemSql;
-        itemSql << "INSERT INTO order_item (order_id, product_id, quantity, price) VALUES ("
-                << orderId << ", " << productId << ", " << quantity << ", " << price << ")";
-        db->execute(itemSql.str());
-
-        // 扣减库存
-        std::stringstream stockSql;
-        stockSql << "UPDATE product SET stock = stock - " << quantity
-                 << " WHERE id = " << productId << " AND stock >= " << quantity;
-        db->execute(stockSql.str());
     }
 
     Json::Value data;

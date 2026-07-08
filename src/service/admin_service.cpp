@@ -251,6 +251,10 @@ Json::Value AdminService::forceCancelOrder(int64_t orderId, const std::string& r
         db->execute(restoreSql.str());
     }
 
+    // 模拟退款日志（模拟支付，无需真实退款逻辑）
+    writeAuditLog(operatorId, "order", "refund",
+                  "模拟退款: 订单 #" + std::to_string(orderId));
+
     // 更新订单状态为取消
     std::stringstream cancelSql;
     cancelSql << "UPDATE orders SET status = 4, cancel_reason = '"
@@ -263,7 +267,7 @@ Json::Value AdminService::forceCancelOrder(int64_t orderId, const std::string& r
     }
 
     // 记录审计日志
-    writeAuditLog(operatorId, "order", "force_cancel",
+    writeAuditLog(operatorId, "order", "force_cancel_and_refund",
                   "取消订单 #" + std::to_string(orderId) + ": " + reason);
 
     result["code"] = 200;
