@@ -1,0 +1,8 @@
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/jsoncpp_lib.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/TakeAwayPlatform.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/edit_cache.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/rebuild_cache.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/list_install_components.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/install.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/install/local.dir
+/home/vboxuser/TakeAwayPlatform/build/CMakeFiles/install/strip.dir
